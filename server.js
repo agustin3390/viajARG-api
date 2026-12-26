@@ -3,6 +3,7 @@ import cors from 'cors'
 import db from './db.js'
 import cercanos from './cercanos.js'
 import colectivos from './colectivos.js'
+import transporte from './transporte.js'
 
 const app = express()
 const PUERTO = process.env.PORT || 3001
@@ -36,6 +37,8 @@ app.get('/api/lugares/:id', async (req, res) => {
 app.get('/api/cercanos', cercanos)
 
 app.get('/api/colectivos', colectivos)
+
+app.get('/api/transporte', transporte)
 
 app.use((error, req, res, next) => {
   console.error(error)

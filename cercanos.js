@@ -1,7 +1,27 @@
-const filtros = {
-  restaurante: '["amenity"~"^(restaurant|cafe)$"]',
-  actividad: '["tourism"~"^(museum|attraction|viewpoint)$"]',
-  hospedaje: '["tourism"~"^(hotel|hostel|guest_house|chalet|camp_site)$"]',
+// rubro: [filtro de OpenStreetMap, radio en metros]
+const rubros = {
+  restaurante: {
+    todos: ['["amenity"~"^(restaurant|cafe|bar|ice_cream)$"]', 2000],
+    cena: ['["amenity"="restaurant"]', 2000],
+    cafeteria: ['["amenity"="cafe"]', 2000],
+    heladeria: ['["amenity"="ice_cream"]', 3000],
+    pizzeria: ['["amenity"~"^(restaurant|fast_food)$"]["cuisine"~"pizza"]', 3000],
+    bar: ['["amenity"~"^(bar|pub)$"]', 2000],
+  },
+  actividad: {
+    todos: ['["tourism"~"^(museum|attraction|viewpoint)$"]', 3000],
+    museos: ['["tourism"="museum"]', 5000],
+    atracciones: ['["tourism"="attraction"]', 5000],
+    miradores: ['["tourism"="viewpoint"]', 10000],
+  },
+  hospedaje: {
+    todos: ['["tourism"~"^(hotel|hostel|guest_house|chalet|camp_site)$"]', 5000],
+    hotel: ['["tourism"="hotel"]', 3000],
+    hostel: ['["tourism"="hostel"]', 5000],
+    hostal: ['["tourism"="guest_house"]', 5000],
+    cabana: ['["tourism"="chalet"]', 30000],
+    camping: ['["tourism"="camp_site"]', 30000],
+  },
 }
 
 const puntos = (t) =>
@@ -11,15 +31,17 @@ const puntos = (t) =>
   (t.opening_hours ? 1 : 0)
 
 export default async function cercanos(req, res) {
-  const { categoria } = req.query
+  const { categoria, rubro = 'todos' } = req.query
   const lat = Number(req.query.lat)
   const lon = Number(req.query.lon)
-  if (!filtros[categoria] || !req.query.lat || !req.query.lon || !Number.isFinite(lat) || !Number.isFinite(lon)) {
-    return res.status(400).json({ error: 'Faltan categoria, lat o lon' })
+  const elegido = rubros[categoria]?.[rubro]
+  if (!elegido || !req.query.lat || !req.query.lon || !Number.isFinite(lat) || !Number.isFinite(lon)) {
+    return res.status(400).json({ error: 'Datos de búsqueda incorrectos' })
   }
 
   try {
-    const consulta = `[out:json][timeout:25];nwr(around:2000,${lat},${lon})${filtros[categoria]}["name"];out center;`
+    const [filtro, radio] = elegido
+    const consulta = `[out:json][timeout:25];nwr(around:${radio},${lat},${lon})${filtro}["name"];out center;`
     const respuesta = await fetch('https://overpass-api.de/api/interpreter', {
       method: 'POST',
       headers: { 'User-Agent': 'ViajARG (proyecto de aprendizaje)' },
@@ -41,6 +63,6 @@ export default async function cercanos(req, res) {
     res.json(lugares)
   } catch (error) {
     console.error(error)
-    res.status(502).json({ error: 'No se pudieron buscar lugares' })
+    res.status(502).json({ error: 'No se pudieron buscar lugares. Probá de nuevo en un momento.' })
   }
 }
