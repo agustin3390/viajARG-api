@@ -1,3 +1,5 @@
+import consultarOverpass from './overpass.js'
+
 // modo: [tipos de recorrido en OpenStreetMap, radio en metros]
 const modos = {
   colectivo: ['bus|trolleybus', 500],
@@ -16,13 +18,7 @@ export default async function transporte(req, res) {
   try {
     const [tipos, radio] = modo
     const consulta = `[out:json][timeout:60];rel(around:${radio},${lat},${lon})["route"~"^(${tipos})$"];out tags;`
-    const respuesta = await fetch('https://overpass-api.de/api/interpreter', {
-      method: 'POST',
-      headers: { 'User-Agent': 'ViajARG (proyecto de aprendizaje)' },
-      body: new URLSearchParams({ data: consulta }),
-    })
-    if (!respuesta.ok) throw new Error(`Overpass respondió ${respuesta.status}`)
-    const { elements } = await respuesta.json()
+    const { elements } = await consultarOverpass(consulta)
 
     const lineas = new Map()
     for (const { tags } of elements) {

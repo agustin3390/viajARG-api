@@ -1,3 +1,5 @@
+import consultarOverpass from './overpass.js'
+
 // modo: tipos de recorrido, radio de búsqueda y distancia máxima a la parada
 const modos = {
   colectivo: ['bus|trolleybus', 500, 600],
@@ -27,13 +29,7 @@ export async function buscarLineas(origen, destino, modo = 'colectivo') {
     rel(around:${radio},${origen.lat},${origen.lon})["route"~"^(${tipos})$"];
     rel._(around:${radio},${destino.lat},${destino.lon});
     out geom;`
-  const respuesta = await fetch('https://overpass-api.de/api/interpreter', {
-    method: 'POST',
-    headers: { 'User-Agent': 'ViajARG (proyecto de aprendizaje)' },
-    body: new URLSearchParams({ data: consulta }),
-  })
-  if (!respuesta.ok) throw new Error(`Overpass respondió ${respuesta.status}`)
-  const { elements } = await respuesta.json()
+  const { elements } = await consultarOverpass(consulta)
 
   const lineas = new Map()
   for (const ruta of elements) {
