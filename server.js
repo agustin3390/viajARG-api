@@ -7,9 +7,10 @@ import transporte from './transporte.js'
 
 const app = express()
 const PUERTO = process.env.PORT || 3001
+const ORIGEN = process.env.ORIGEN || 'http://localhost:5173'
 
-app.use(cors({ origin: 'http://localhost:5173' }))
-
+app.use(cors({ origin: ORIGEN }))
+app.get('/api/salud', (req, res) => res.json({ ok: true }))
 app.get('/api/cercanos', cercanos)
 app.get('/api/colectivos', colectivos)
 app.get('/api/transporte', transporte)
