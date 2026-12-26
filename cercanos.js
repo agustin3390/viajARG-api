@@ -1,3 +1,5 @@
+import consultarOverpass from './overpass.js'
+
 // rubro: [filtro de OpenStreetMap, radio en metros]
 const rubros = {
   restaurante: {
@@ -42,13 +44,7 @@ export default async function cercanos(req, res) {
   try {
     const [filtro, radio] = elegido
     const consulta = `[out:json][timeout:25];nwr(around:${radio},${lat},${lon})${filtro}["name"];out center;`
-    const respuesta = await fetch('https://overpass-api.de/api/interpreter', {
-      method: 'POST',
-      headers: { 'User-Agent': 'ViajARG (proyecto de aprendizaje)' },
-      body: new URLSearchParams({ data: consulta }),
-    })
-    if (!respuesta.ok) throw new Error(`Overpass respondió ${respuesta.status}`)
-    const { elements } = await respuesta.json()
+    const { elements } = await consultarOverpass(consulta)
 
     const lugares = elements
       .sort((a, b) => puntos(b.tags) - puntos(a.tags))
