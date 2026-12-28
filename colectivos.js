@@ -43,10 +43,18 @@ export async function buscarLineas(origen, destino, modo = 'colectivo') {
     if (hayParadas && subida.indice >= bajada.indice) continue
 
     const linea = ruta.tags.ref ?? ruta.tags.name
+        const recorrido = ruta.members
+      .filter((m) => m.type === 'way' && m.geometry && !/^(stop|platform)/.test(m.role))
+      .map((m) => m.geometry.map((p) => [p.lat, p.lon]))
+
     const nueva = {
       linea,
       caminarSubida: hayParadas ? subida.distancia : null,
       caminarBajada: hayParadas ? bajada.distancia : null,
+      paradas: paradas.map((p) => [p.lat, p.lon]),
+      subida: hayParadas ? [paradas[subida.indice].lat, paradas[subida.indice].lon] : null,
+      bajada: hayParadas ? [paradas[bajada.indice].lat, paradas[bajada.indice].lon] : null,
+      recorrido,
     }
     if (!lineas.has(linea) || hayParadas) lineas.set(linea, nueva)
   }
